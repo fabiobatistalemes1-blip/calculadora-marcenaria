@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Calculadora de orçamento para marcenaria: materiais, ferragens, mão de obra, margem de lucro e proposta pronta para enviar ao cliente." />
+    <link rel="icon" href="data:," />
+    <title>Calculadora de Orçamento de Marcenaria</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f1ea;
+        --surface: #ffffff;
+        --surface-alt: #efe6d8;
+        --input-bg: #ffffff;
+        --text: #2a1d13;
+        --dim: #756353;
+        --border: #e2d5c3;
+        --accent: #c2510a;
+        --accent-strong: #a84308;
+        --on-accent: #ffffff;
+        --walnut: #3b2417;
+        --walnut-deep: #2a180d;
+        --walnut-text: #f7ead9;
+        --walnut-dim: #cdb49b;
+        --green: #1e7d46;
+        --green-bg: #e2f2e7;
+        --green-soft: #7fd6a4;
+        --amber: #8a5f00;
+        --amber-bg: #fbf0d3;
+        --blue: #2456a6;
+        --blue-bg: #e3ecfb;
+        --danger: #b23a17;
+        --danger-bg: #fbe9e2;
+        --shadow: 0 10px 30px rgba(59, 36, 23, .14);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a120b;
+          --surface: #261a10;
+          --surface-alt: #332214;
+          --input-bg: #1f150d;
+          --text: #f3e9dc;
+          --dim: #b8a48e;
+          --border: #45301d;
+          --accent: #e8762c;
+          --accent-strong: #f08540;
+          --on-accent: #241105;
+          --walnut: #2a180d;
+          --walnut-deep: #1c0f05;
+          --walnut-text: #f7ead9;
+          --walnut-dim: #c3a888;
+          --green: #4cc27e;
+          --green-bg: #173324;
+          --amber: #e3b341;
+          --amber-bg: #3a2d10;
+          --blue: #8fb4e8;
+          --blue-bg: #16283f;
+          --danger: #ff9a7a;
+          --danger-bg: #3d1c10;
+          --shadow: 0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      button { font: inherit; cursor: pointer; }
+      button:disabled { opacity: .55; cursor: default; }
+      a { color: inherit; }
+      .cond { font-family: "Barlow Condensed", "Barlow", system-ui, sans-serif; }
+      .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+      @media (min-width: 640px) { .wrap { padding: 0 24px; } }
+
+      /* ---------- topo / marca ---------- */
+      .topbar {
+        background: linear-gradient(135deg, var(--walnut) 0%, var(--walnut-deep) 100%);
+        color: var(--walnut-text);
+      }
+      .topbar-in { display: flex; align-items: center; gap: 14px; padding-top: 18px; padding-bottom: 18px; }
+      .brand-mark {
+        flex: none; width: 52px; height: 52px; border-radius: 14px;
+        background: var(--accent); color: #fff;
+        display: grid; place-items: center;
+        box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
+      }
+      .brand-mark svg { width: 30px; height: 30px; }
+      .brand h1 {
+        margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+        font-size: clamp(26px, 5.4vw, 38px); line-height: .95; letter-spacing: .02em;
+        text-transform: uppercase;
+      }
+      .brand p { margin: 3px 0 0; font-size: 14px; color: var(--walnut-dim); }
+      .brand p strong { color: var(--walnut-text); font-weight: 600; }
+
+      /* ---------- navegação ---------- */
+      .navrow {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        padding-top: 16px;
+      }
+      .tabs {
+        display: flex; gap: 2px; background: var(--surface-alt);
+        border: 1px solid var(--border); border-radius: 999px; padding: 4px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        border: 0; background: transparent; color: var(--dim);
+        border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 15px;
+        display: inline-flex; align-items: center; gap: 7px; min-height: 40px;
+      }
+      .tab svg { width: 17px; height: 17px; }
+      .tab[aria-selected="true"] { background: var(--walnut); color: var(--walnut-text); }
+      .btn-new {
+        margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 15px; min-height: 44px;
+      }
+      .btn-new:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-new svg { width: 17px; height: 17px; }
+
+      main { padding-bottom: 120px; }
+      @media (min-width: 1024px) { main { padding-bottom: 48px; } }
+      .view-title {
+        margin: 20px 0 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        font-size: 36px; line-height: 1; text-transform: uppercase; letter-spacing: .02em;
+      }
+      .view-sub { margin: 6px 0 0; color: var(--dim); font-size: 15px; max-width: 640px; }
+
+      /* ---------- aviso de exemplo ---------- */
+      .example-note {
+        margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        background: var(--amber-bg); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 14px 16px; font-size: 15px; line-height: 1.45;
+      }
+      .example-note svg { width: 22px; height: 22px; color: var(--amber); flex: none; }
+      .example-note p { margin: 0; flex: 1 1 240px; }
+      .example-note button {
+        border: 0; background: var(--walnut); color: var(--walnut-text);
+        border-radius: 999px; padding: 9px 16px; font-weight: 700; min-height: 42px;
+      }
+
+      /* ---------- layout calculadora ---------- */
+      .calc-grid { margin-top: 20px; display: grid; gap: 20px; align-items: start; }
+      @media (min-width: 1024px) {
+        .calc-grid { grid-template-columns: minmax(0, 1fr) 380px; }
+      }
+      .stack { display: grid; gap: 20px; min-width: 0; }
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 18px;
+      }
+      @media (min-width: 640px) { .card { padding: 22px; } }
+      .card h2 {
+        margin: 0 0 16px; font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        font-size: 26px; line-height: 1; text-transform: uppercase; letter-spacing: .03em;
+      }
+      .card h2 .num { color: var(--accent); margin-right: 8px; }
+      .card .lead { margin: -8px 0 14px; color: var(--dim); font-size: 14.5px; line-height: 1.45; }
+
+      label.flabel { display: block; margin-bottom: 5px; font-size: 14.5px; font-weight: 600; }
+      label.flabel.small { font-size: 13px; color: var(--dim); }
+      .field input, .field select, input.txt, select.txt, textarea.txt {
+        width: 100%; border: 1px solid var(--border); background: var(--input-bg);
+        color: var(--text); border-radius: 10px; padding: 10px 12px;
+        font: inherit; font-size: 16px; outline: none;
+      }
+      .field input:focus, .field select:focus, input.txt:focus, select.txt:focus, textarea.txt:focus {
+        border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+      ::placeholder { color: var(--dim); opacity: .75; }
+      .hint { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--dim); }
+      .hint strong { color: var(--text); }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .grid2-resp { display: grid; gap: 14px; }
+      @media (min-width: 560px) { .grid2-resp { grid-template-columns: 1fr 1fr; } }
+      .space-y { display: grid; gap: 16px; }
+      .affix { position: relative; }
+      .affix .pre, .affix .suf {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        font-size: 14px; font-weight: 500; color: var(--dim); pointer-events: none;
+      }
+      .affix .pre { left: 12px; }
+      .affix .suf { right: 12px; }
+      .affix.has-pre input { padding-left: 40px; }
+      .affix.has-suf input { padding-right: 48px; }
+
+      /* ---------- itens ---------- */
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 4px; min-height: 38px;
+        border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+        border-radius: 999px; padding: 6px 12px; font-size: 13.5px; font-weight: 500;
+      }
+      .chip:hover { border-color: var(--accent); color: var(--accent); }
+      .chip svg { width: 13px; height: 13px; }
+      .item {
+        border: 1px solid var(--border); background: var(--bg);
+        border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      }
+      .item-head { display: flex; gap: 8px; align-items: stretch; }
+      .item-head input { font-weight: 600; }
+      .icon-btn {
+        flex: none; width: 44px; min-height: 44px; border: 0; border-radius: 10px;
+        background: transparent; color: var(--dim); display: grid; place-items: center;
+      }
+      .icon-btn:hover { background: var(--danger-bg); color: var(--danger); }
+      .icon-btn svg { width: 19px; height: 19px; }
+      .item-grid { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .item-nums {
+        margin-top: 10px; display: grid; gap: 10px; align-items: end;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto;
+      }
+      .subtotal { text-align: right; padding-bottom: 2px; min-width: 86px; }
+      .subtotal .cap { font-size: 13px; font-weight: 600; color: var(--dim); }
+      .subtotal .val {
+        font-family: "Barlow Condensed", sans-serif; font-size: 26px; font-weight: 600; line-height: 1.05;
+      }
+      .add-item {
+        width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+        border: 1.5px dashed var(--border); background: transparent; color: var(--accent);
+        border-radius: 14px; padding: 13px; font-weight: 700; font-size: 15.5px; min-height: 50px;
+      }
+      .add-item:hover { border-color: var(--accent); }
+      .add-item svg { width: 18px; height: 18px; }
+
+      /* ---------- resumo ---------- */
+      .summary {
+        background: var(--walnut); color: var(--walnut-text);
+        border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      }
+      @media (min-width: 1024px) { .summary { position: sticky; top: 20px; } }
+      .summary-head { background: var(--walnut-deep); padding: 20px 20px 18px; }
+      .summary-head .cap {
+        font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--walnut-dim);
+      }
+      .summary-price {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+        font-size: clamp(48px, 9vw, 62px); line-height: 1; margin-top: 2px;
+      }
+      .summary-m2 { margin-top: 6px; font-size: 14.5px; color: var(--walnut-dim); }
+      .comp-bar { margin-top: 16px; display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.12); }
+      .comp-legend { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--walnut-dim); }
+      .comp-legend li { display: flex; align-items: center; gap: 6px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      .breakdown { padding: 16px 20px 6px; display: grid; gap: 7px; font-size: 15.5px; }
+      .brow { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+      .brow dt { color: var(--walnut-dim); }
+      .brow dd { margin: 0; font-weight: 600; white-space: nowrap; }
+      .brow.total { border-top: 1px solid rgba(255,255,255,.16); padding-top: 9px; margin-top: 3px; font-weight: 700; }
+      .brow.total dt { color: var(--walnut-text); }
+      .brow.pos dt, .brow.pos dd { color: var(--green-soft); }
+      .terms-box { margin: 12px 20px 0; background: rgba(255,255,255,.06); border-radius: 12px; padding: 13px 15px; display: grid; gap: 6px; font-size: 15.5px; }
+      .terms-box .brow dt { color: var(--walnut-dim); }
+      .summary-actions { padding: 18px 20px 20px; display: grid; gap: 10px; }
+      .btn-primary {
+        width: 100%; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent);
+        font-weight: 800; font-size: 16.5px; padding: 14px; min-height: 52px;
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+      }
+      .btn-primary:hover { background: var(--accent-strong); }
+      .btn-primary svg { width: 19px; height: 19px; }
+      .btn-ghost-light {
+        border: 1px solid rgba(255,255,255,.3); background: transparent; color: var(--walnut-text);
+        border-radius: 12px; padding: 12px; font-weight: 600; font-size: 15px; min-height: 48px;
+        display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      }
+      .btn-ghost-light:hover { background: rgba(255,255,255,.1); }
+      .btn-ghost-light svg { width: 17px; height: 17px; }
+      .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .link-light {
+        border: 0; background: transparent; color: var(--walnut-dim);
+        font-size: 14.5px; font-weight: 500; padding: 6px; min-height: 40px;
+        text-decoration: underline; text-underline-offset: 4px;
+      }
+      .link-light:hover { color: var(--walnut-text); }
+      .summary-note { margin: 2px 0 0; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--walnut-dim); }
+
+      /* ---------- barra fixa celular ---------- */
+      .mobile-bar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: var(--walnut); color: var(--walnut-text);
+        box-shadow: 0 -6px 24px rgba(0,0,0,.28);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      @media (min-width: 1024px) { .mobile-bar { display: none; } }
+      .mobile-bar-in {
+        display: flex; align-items: center; gap: 10px;
+        padding-top: 10px; padding-bottom: 12px;
+      }
+      .mobile-bar .cap { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--walnut-dim); }
+      .mobile-bar .price {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+        font-size: clamp(21px, 6.2vw, 32px); line-height: 1; white-space: nowrap;
+      }
+      .mobile-bar .spacer { flex: 1; min-width: 2px; }
+      .mb-btn {
+        flex: none; border: 0; border-radius: 999px; padding: 11px 16px; min-height: 48px;
+        font-weight: 800; font-size: 15.5px; display: inline-flex; align-items: center; gap: 7px;
+        background: var(--accent); color: var(--on-accent);
+      }
+      .mb-btn svg { width: 18px; height: 18px; flex: none; }
+      .mb-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.35); color: var(--walnut-text); font-weight: 600; padding: 11px 14px; }
+      @media (max-width: 520px) {
+        .mobile-bar-in { gap: 8px; }
+        .mb-btn.ghost .mb-label { display: none; }
+        .mb-btn.ghost { padding: 11px 13px; }
+        .mb-btn { padding: 11px 14px; }
+        .tab { padding: 8px 10px; font-size: 14.5px; gap: 5px; }
+        .filter-row { flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .filter-btn { padding: 8px 4px; font-size: 14px; }
+        .backup-row { display: grid; grid-template-columns: 1fr 1fr; }
+        .backup-row .btn-soft { justify-content: center; padding: 9px 8px; }
+        .backup-note { grid-column: 1 / -1; }
+        .proposal .p-doc { text-align: left; }
+      }
+
+      /* ---------- salvos ---------- */
+      .saved-tools { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .search-box { position: relative; flex: 1 1 220px; }
+      .search-box svg {
+        position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+        width: 18px; height: 18px; color: var(--dim); pointer-events: none;
+      }
+      .search-box input { padding-left: 38px; }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 7px; }
+      .filter-btn {
+        border: 1px solid var(--border); background: var(--surface-alt); color: var(--dim);
+        border-radius: 999px; padding: 8px 15px; font-weight: 600; font-size: 14.5px; min-height: 42px;
+      }
+      .filter-btn[aria-pressed="true"] { background: var(--walnut); color: var(--walnut-text); border-color: var(--walnut); }
+      .backup-row { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .btn-soft {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14.5px;
+      }
+      .btn-soft:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-soft svg { width: 16px; height: 16px; }
+      .backup-note { font-size: 13.5px; color: var(--dim); flex: 1 1 200px; line-height: 1.4; }
+      .saved-grid { margin-top: 18px; display: grid; gap: 14px; list-style: none; padding: 0; }
+      @media (min-width: 700px) { .saved-grid { grid-template-columns: 1fr 1fr; } }
+      .saved-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 18px; min-width: 0;
+      }
+      .saved-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+      .saved-name {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 25px;
+        line-height: 1.05; text-transform: uppercase; letter-spacing: .02em;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .saved-meta { margin-top: 3px; font-size: 14px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .badge {
+        flex: none; border-radius: 999px; padding: 4px 11px;
+        font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      }
+      .badge.rascunho { background: var(--amber-bg); color: var(--amber); }
+      .badge.enviado { background: var(--blue-bg); color: var(--blue); }
+      .badge.aprovado { background: var(--green-bg); color: var(--green); }
+      .saved-price {
+        margin-top: 12px; font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+        font-size: 40px; line-height: 1; color: var(--accent);
+      }
+      .saved-cost { margin-top: 4px; font-size: 14.5px; color: var(--dim); }
+      .saved-actions { margin-top: 16px; display: flex; gap: 9px; }
+      .saved-actions .open {
+        flex: 1; border: 0; border-radius: 999px; background: var(--walnut); color: var(--walnut-text);
+        font-weight: 700; padding: 11px; min-height: 46px; font-size: 15px;
+      }
+      .saved-actions .dup {
+        border: 1px solid var(--border); background: transparent; color: var(--text);
+        border-radius: 999px; padding: 11px 18px; font-weight: 600; min-height: 46px; font-size: 15px;
+      }
+      .saved-actions .dup:hover { border-color: var(--accent); color: var(--accent); }
+      .saved-actions .del {
+        border: 1px solid var(--border); background: transparent; color: var(--dim);
+        border-radius: 999px; width: 46px; min-height: 46px; display: grid; place-items: center;
+      }
+      .saved-actions .del:hover { border-color: var(--danger); color: var(--danger); }
+      .saved-actions .del svg { width: 17px; height: 17px; }
+      .confirm-row { margin-top: 16px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .confirm-row p { margin: 0; flex: 1 1 120px; font-weight: 600; font-size: 15px; }
+      .btn-danger { border: 0; background: #b23a17; color: #fff; border-radius: 999px; padding: 10px 18px; font-weight: 700; min-height: 44px; }
+      .btn-neutral { border: 0; background: var(--surface-alt); color: var(--text); border-radius: 999px; padding: 10px 18px; font-weight: 600; min-height: 44px; }
+      .empty {
+        margin-top: 24px; border: 1.5px dashed var(--border); border-radius: var(--radius);
+        padding: 44px 24px; text-align: center;
+      }
+      .empty svg { width: 40px; height: 40px; color: var(--dim); }
+      .empty h3 {
+        margin: 12px 0 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        font-size: 27px; text-transform: uppercase; letter-spacing: .02em;
+      }
+      .empty p { margin: 6px auto 0; max-width: 420px; color: var(--dim); font-size: 15px; line-height: 1.5; }
+      .empty button {
+        margin-top: 18px; border: 0; background: var(--accent); color: var(--on-accent);
+        border-radius: 999px; padding: 12px 22px; font-weight: 800; min-height: 48px; font-size: 15.5px;
+      }
+      .no-results { margin-top: 32px; text-align: center; color: var(--dim); font-size: 15.5px; }
+      .storage-warn {
+        margin-top: 16px; background: var(--amber-bg); border: 1px solid var(--border);
+        border-radius: 12px; padding: 12px 15px; font-size: 14.5px; line-height: 1.45;
+      }
+
+      /* ---------- ajuda ---------- */
+      .help-grid { margin-top: 20px; display: grid; gap: 20px; align-items: start; }
+      @media (min-width: 900px) { .help-grid { grid-template-columns: 1fr 1fr; } }
+      .help-card p, .help-card li { font-size: 15.5px; line-height: 1.55; }
+      .help-card p { margin: 0 0 10px; }
+      .help-card p:last-child { margin-bottom: 0; }
+      .help-card ol, .help-card ul { margin: 0 0 10px; padding-left: 22px; display: grid; gap: 6px; }
+      .help-card .mini-cap {
+        font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+        color: var(--accent); margin: 14px 0 6px;
+      }
+      .help-card .mini-cap:first-of-type { margin-top: 0; }
+      .credit {
+        margin-top: 24px; background: var(--walnut); color: var(--walnut-text);
+        border-radius: var(--radius); padding: 22px;
+        display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      }
+      .credit .brand-mark { width: 46px; height: 46px; }
+      .credit p { margin: 0; flex: 1 1 260px; font-size: 15.5px; line-height: 1.55; color: var(--walnut-dim); }
+      .credit p strong { color: var(--walnut-text); }
+      .danger-zone { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
+
+      /* ---------- modais ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60; background: rgba(24, 13, 5, .62);
+        display: none; align-items: flex-end; justify-content: center; padding: 0;
+      }
+      .overlay.open { display: flex; }
+      @media (min-width: 640px) { .overlay { align-items: center; padding: 24px; } }
+      .sheet {
+        background: var(--surface); color: var(--text); width: 100%; max-width: 560px;
+        max-height: 92dvh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 22px;
+        padding-bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (min-width: 640px) { .sheet { border-radius: 22px; padding-bottom: 22px; } }
+      .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+      .sheet h2 {
+        margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 600;
+        font-size: 30px; line-height: 1; text-transform: uppercase; letter-spacing: .02em;
+      }
+      .sheet .sub { margin: 6px 0 0; color: var(--dim); font-size: 14.5px; line-height: 1.45; }
+      .template-list { margin-top: 18px; display: grid; gap: 10px; }
+      .template-btn {
+        text-align: left; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        border-radius: 14px; padding: 15px 16px; min-height: 56px; width: 100%;
+      }
+      .template-btn:hover { border-color: var(--accent); }
+      .template-btn .t-name { font-weight: 700; font-size: 16.5px; display: block; }
+      .template-btn .t-desc { color: var(--dim); font-size: 14px; display: block; margin-top: 2px; line-height: 1.4; }
+
+      /* ---------- proposta ---------- */
+      .proposal-sheet { max-width: 680px; }
+      .proposal {
+        margin-top: 18px; border: 1px solid var(--border); border-radius: 14px;
+        padding: 26px 24px; background: #ffffff; color: #2a1d13;
+      }
+      .proposal .p-brand { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid #c2510a; padding-bottom: 16px; }
+      .proposal .p-empresa {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 30px;
+        line-height: 1; text-transform: uppercase; letter-spacing: .02em;
+      }
+      .proposal .p-contato { font-size: 14px; color: #756353; margin-top: 4px; line-height: 1.5; }
+      .proposal .p-doc { text-align: right; font-size: 14px; color: #756353; line-height: 1.5; }
+      .proposal .p-doc strong { color: #2a1d13; font-size: 15px; }
+      .proposal h3 { margin: 20px 0 4px; font-size: 19px; }
+      .proposal .p-cliente { font-size: 15px; color: #4a3826; }
+      .proposal .p-medidas { font-size: 15px; color: #756353; margin-top: 2px; }
+      .proposal .p-scope-cap {
+        margin: 20px 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em;
+        text-transform: uppercase; color: #c2510a;
+      }
+      .proposal ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 15px; line-height: 1.45; }
+      .proposal .p-total {
+        margin-top: 22px; background: #3b2417; color: #f7ead9; border-radius: 12px; padding: 18px 20px;
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 18px;
+      }
+      .proposal .p-total .cap { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cdb49b; }
+      .proposal .p-total .val { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 44px; line-height: 1; }
+      .proposal .p-terms { margin-top: 14px; display: grid; gap: 5px; font-size: 15.5px; }
+      .proposal .p-terms .brow dt { color: #756353; }
+      .proposal .p-terms .brow dd { font-weight: 700; }
+      .proposal .p-foot { margin-top: 20px; border-top: 1px solid #e2d5c3; padding-top: 14px; font-size: 14px; color: #756353; line-height: 1.55; }
+      .proposal-actions { margin-top: 16px; display: grid; gap: 10px; }
+      @media (min-width: 560px) { .proposal-actions { grid-template-columns: 1fr 1fr 1fr; } }
+      .btn-outline {
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; min-height: 50px;
+        display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+      }
+      .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-outline svg { width: 17px; height: 17px; }
+      .btn-outline.solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .btn-outline.solid:hover { background: var(--accent-strong); color: var(--on-accent); }
+      .print-tip { margin: 12px 0 0; font-size: 13.5px; color: var(--dim); line-height: 1.5; text-align: center; }
+
+      /* ---------- toast ---------- */
+      .toast {
+        position: fixed; left: 16px; right: 16px; z-index: 80;
+        bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        margin: 0 auto; max-width: 460px; display: none; align-items: center; gap: 10px;
+        background: var(--walnut); color: var(--walnut-text);
+        border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 500;
+        box-shadow: var(--shadow); line-height: 1.4;
+      }
+      @media (min-width: 1024px) { .toast { bottom: 28px; } }
+      .toast.show { display: flex; }
+      .toast.error { background: #8c2b12; color: #fff; }
+      .toast svg { width: 19px; height: 19px; flex: none; }
+
+      footer.app-foot {
+        margin-top: 36px; padding-bottom: 8px; text-align: center;
+        color: var(--dim); font-size: 13.5px; line-height: 1.6;
+      }
+      [hidden] { display: none !important; }
+      :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+      /* ---------- impressão: só a proposta ---------- */
+      @media print {
+        body { background: #fff; padding: 0; }
+        .topbar, .navrow, main, .mobile-bar, .toast, .sheet-head, .proposal-actions, .print-tip { display: none !important; }
+        .overlay { position: static; display: block !important; background: none; padding: 0; }
+        .sheet { max-width: none; max-height: none; overflow: visible; padding: 0; border-radius: 0; }
+        .proposal { border: 0; border-radius: 0; margin: 0; padding: 8mm 4mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21H3v-4Z"/><path d="m13 7 4 4"/><path d="M9 11l2 2M11 9l2 2"/></svg>
+        </div>
+        <div class="brand">
+          <h1>Calculadora de Orçamento de Marcenaria</h1>
+          <p>Material, mão de obra e margem — <strong>preço fechado, sem prejuízo</strong></p>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap navrow">
+      <div class="tabs" role="tablist" aria-label="Telas do aplicativo">
+        <button type="button" class="tab" role="tab" id="tab-calc" aria-selected="true" data-view="calc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>
+          Calculadora
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-salvos" aria-selected="false" data-view="salvos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+          <span id="tab-salvos-label">Salvos</span>
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-ajuda" aria-selected="false" data-view="ajuda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><path d="M12 17.2h.01"/></svg>
+          Ajuda
+        </button>
+      </div>
+      <button type="button" class="btn-new" id="btn-novo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+        Novo orçamento
+      </button>
+    </div>
+
+    <main class="wrap">
+      <!-- ===== Calculadora ===== -->
+      <section id="view-calc" aria-labelledby="calc-title">
+        <h2 class="view-title" id="calc-title">Novo orçamento</h2>
+        <p class="view-sub">Preencha os itens, a mão de obra e a margem. O preço final, o lucro e o valor por m² aparecem na hora.</p>
+
+        <div class="example-note" id="example-note" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>
+          <p><strong>Exemplo preenchido</strong> para você testar a calculadora. Troque pelos seus preços e medidas — ou comece um orçamento do zero, com modelo pronto se quiser.</p>
+          <button type="button" id="btn-example-new">Começar o meu</button>
+        </div>
+
+        <div class="calc-grid">
+          <div class="stack">
+            <section class="card" aria-labelledby="sec-projeto">
+              <h2 id="sec-projeto"><span class="num">1</span>Projeto</h2>
+              <div class="space-y">
+                <div class="field">
+                  <label class="flabel" for="f-projeto">Nome do projeto</label>
+                  <input class="txt" id="f-projeto" type="text" data-field="projeto" placeholder="Ex.: Guarda-roupa sob medida 6 portas" autocomplete="off" />
+                </div>
+                <div class="grid2-resp">
+                  <div class="field">
+                    <label class="flabel" for="f-cliente">Cliente</label>
+                    <input class="txt" id="f-cliente" type="text" data-field="cliente" placeholder="Nome do cliente" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label class="flabel" for="f-status">Situação</label>
+                    <select class="txt" id="f-status" data-field="status">
+                      <option value="rascunho">Rascunho</option>
+                      <option value="enviado">Enviado ao cliente</option>
+                      <option value="aprovado">Aprovado</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid2">
+                  <div class="field">
+                    <label class="flabel" for="f-largura">Largura</label>
+                    <div class="affix has-suf">
+                      <input id="f-largura" type="text" inputmode="decimal" data-field="largura" placeholder="2,70" autocomplete="off" />
+                      <span class="suf">m</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="flabel" for="f-altura">Altura</label>
+                    <div class="affix has-suf">
+                      <input id="f-altura" type="text" inputmode="decimal" data-field="altura" placeholder="2,40" autocomplete="off" />
+                      <span class="suf">m</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="hint" id="area-hint" hidden></p>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="sec-itens">
+              <h2 id="sec-itens"><span class="num">2</span>Materiais e ferragens</h2>
+              <p class="lead">Toque para adicionar um item comum e preencha quantidade e preço que você paga no fornecedor:</p>
+              <div class="chips" id="preset-chips"></div>
+              <div id="items-list"></div>
+              <button type="button" class="add-item" id="btn-add-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Adicionar item
+              </button>
+            </section>
+
+            <section class="card" aria-labelledby="sec-mao">
+              <h2 id="sec-mao"><span class="num">3</span>Mão de obra e custos</h2>
+              <div class="grid2">
+                <div class="field">
+                  <label class="flabel" for="f-dias">Dias de trabalho</label>
+                  <div class="affix has-suf">
+                    <input id="f-dias" type="text" inputmode="decimal" data-field="dias" placeholder="3" autocomplete="off" />
+                    <span class="suf">dias</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-valorDia">Valor da diária</label>
+                  <div class="affix has-pre">
+                    <span class="pre">R$</span>
+                    <input id="f-valorDia" type="text" inputmode="decimal" data-field="valorDia" data-money="1" placeholder="350,00" autocomplete="off" />
+                  </div>
+                </div>
+              </div>
+              <p class="hint" id="labor-hint" hidden></p>
+              <div class="grid2" style="margin-top:16px">
+                <div class="field">
+                  <label class="flabel" for="f-frete">Frete e entrega</label>
+                  <div class="affix has-pre">
+                    <span class="pre">R$</span>
+                    <input id="f-frete" type="text" inputmode="decimal" data-field="frete" data-money="1" placeholder="0,00" autocomplete="off" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-outrosCustos">Outros custos</label>
+                  <div class="affix has-pre">
+                    <span class="pre">R$</span>
+                    <input id="f-outrosCustos" type="text" inputmode="decimal" data-field="outrosCustos" data-money="1" placeholder="0,00" autocomplete="off" />
+                  </div>
+                  <p class="hint">Instalação, ajudante, etc.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="sec-margem">
+              <h2 id="sec-margem"><span class="num">4</span>Margem e condições</h2>
+              <div class="grid2">
+                <div class="field">
+                  <label class="flabel" for="f-margem">Margem de lucro</label>
+                  <div class="affix has-suf">
+                    <input id="f-margem" type="text" inputmode="decimal" data-field="margem" placeholder="30" autocomplete="off" />
+                    <span class="suf">%</span>
+                  </div>
+                  <p class="hint">Lucro calculado sobre o custo total.</p>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-taxas">Taxas e impostos</label>
+                  <div class="affix has-suf">
+                    <input id="f-taxas" type="text" inputmode="decimal" data-field="taxas" placeholder="0" autocomplete="off" />
+                    <span class="suf">%</span>
+                  </div>
+                  <p class="hint">Cartão, nota fiscal, etc.</p>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-desconto">Desconto</label>
+                  <div class="affix has-suf">
+                    <input id="f-desconto" type="text" inputmode="decimal" data-field="desconto" placeholder="0" autocomplete="off" />
+                    <span class="suf">%</span>
+                  </div>
+                  <p class="hint">Ex.: à vista no Pix.</p>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-validadeDias">Validade do orçamento</label>
+                  <div class="affix has-suf">
+                    <input id="f-validadeDias" type="text" inputmode="numeric" data-field="validadeDias" placeholder="15" autocomplete="off" />
+                    <span class="suf">dias</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-entradaPct">Entrada</label>
+                  <div class="affix has-suf">
+                    <input id="f-entradaPct" type="text" inputmode="decimal" data-field="entradaPct" placeholder="50" autocomplete="off" />
+                    <span class="suf">%</span>
+                  </div>
+                  <p class="hint">Sinal para começar o serviço.</p>
+                </div>
+                <div class="field">
+                  <label class="flabel" for="f-parcelas">Restante em</label>
+                  <select class="txt" id="f-parcelas" data-field="parcelas"></select>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="summary" id="summary" aria-label="Resumo do orçamento"></aside>
+        </div>
+      </section>
+
+      <!-- ===== Salvos ===== -->
+      <section id="view-salvos" aria-labelledby="salvos-title" hidden>
+        <h2 class="view-title" id="salvos-title">Orçamentos salvos</h2>
+        <p class="view-sub">Reabra, duplique e acompanhe a situação de cada orçamento — do rascunho ao aprovado.</p>
+        <div id="saved-root"></div>
+      </section>
+
+      <!-- ===== Ajuda ===== -->
+      <section id="view-ajuda" aria-labelledby="ajuda-title" hidden>
+        <h2 class="view-title" id="ajuda-title">Ajuda e ajustes</h2>
+        <p class="view-sub">Deixe a calculadora com a cara da sua marcenaria e tire as dúvidas mais comuns.</p>
+        <div id="help-root"></div>
+      </section>
+
+      <footer class="app-foot">
+        Calculadora de Orçamento de Marcenaria · por Fábio Lemes — Marcenaria é para todos<br />
+        Seus orçamentos ficam guardados neste aparelho. Faça backup na tela <strong>Salvos</strong>.
+      </footer>
+    </main>
+
+    <!-- barra fixa no celular -->
+    <div class="mobile-bar" id="mobile-bar" hidden>
+      <div class="wrap mobile-bar-in">
+        <div>
+          <div class="cap">Preço final</div>
+          <div class="price" id="mobile-price">R$ 0,00</div>
+        </div>
+        <div class="spacer"></div>
+        <button type="button" class="mb-btn ghost" id="mb-proposal" aria-label="Abrir proposta do cliente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          <span class="mb-label">Proposta</span>
+        </button>
+        <button type="button" class="mb-btn" id="mb-save">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>
+          Salvar
+        </button>
+      </div>
+    </div>
+
+    <!-- modal: novo orçamento / modelos -->
+    <div class="overlay" id="overlay-novo" role="dialog" aria-modal="true" aria-labelledby="novo-title">
+      <div class="sheet">
+        <div class="sheet-head">
+          <div>
+            <h2 id="novo-title">Novo orçamento</h2>
+            <p class="sub">Comece em branco ou por um modelo com os itens mais comuns já listados — é só preencher os preços da sua região.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="template-list" id="template-list"></div>
+      </div>
+    </div>
+
+    <!-- modal: proposta para o cliente -->
+    <div class="overlay" id="overlay-proposta" role="dialog" aria-modal="true" aria-labelledby="proposta-title">
+      <div class="sheet proposal-sheet">
+        <div class="sheet-head">
+          <div>
+            <h2 id="proposta-title">Proposta para o cliente</h2>
+            <p class="sub">Mostra só o projeto, o preço e as condições — sem os seus custos nem a sua margem.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div id="proposal-root"></div>
+        <div class="proposal-actions">
+          <button type="button" class="btn-outline solid" id="btn-prop-copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar resumo
+          </button>
+          <a class="btn-outline" id="btn-prop-whats" href="#" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+            Enviar no WhatsApp
+          </a>
+          <button type="button" class="btn-outline" id="btn-prop-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Nome da marcenaria
+          </button>
+        </div>
+        <p class="print-tip">Para salvar em PDF ou imprimir: com a proposta aberta, use <strong>Compartilhar → Imprimir</strong> (ou <strong>Ctrl+P</strong> no computador). Só a proposta sai na página.</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden />
+    <script>
+    (function () {
+      "use strict";
+
+      /* ================= ícones ================= */
+      function icon(path) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+      }
+      var I = {
+        plus: icon('<path d="M12 5v14M5 12h14"/>'),
+        trash: icon('<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>'),
+        save: icon('<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'),
+        copy: icon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+        whats: icon('<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/>'),
+        file: icon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+        folder: icon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>'),
+        search: icon('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/>'),
+        download: icon('<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'),
+        upload: icon('<path d="M12 15V4M7 8l5-5 5 5M4 20h16"/>'),
+        check: icon('<path d="m4.5 12.5 5 5 10-11"/>'),
+        x: icon('<path d="M6 6l12 12M18 6L6 18"/>'),
+        ruler: icon('<path d="M3 17 17 3l4 4L7 21H3v-4Z"/><path d="m13 7 4 4M9 11l2 2M11 9l2 2"/>')
+      };
+
+      /* ================= números (pt-BR) ================= */
+      function parseNum(raw) {
+        var cleaned = String(raw == null ? "" : raw).replace(/[R$\s%]/g, "");
+        if (!cleaned) return 0;
+        var normalized = cleaned.indexOf(",") >= 0
+          ? cleaned.replace(/\./g, "").replace(",", ".")
+          : cleaned;
+        var value = parseFloat(normalized);
+        return isFinite(value) && value > 0 ? value : 0;
+      }
+      var brlFmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      function fmtBRL(v) { return brlFmt.format(v || 0); }
+      function fmtInput(v) {
+        return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function fmtNum(v, digits) {
+        return v.toLocaleString("pt-BR", { maximumFractionDigits: digits == null ? 2 : digits });
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function uid() {
+        return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      }
+
+      /* ================= modelo ================= */
+      var UNIDADES = ["un", "chapa", "m", "m²", "cx", "kg", "L", "par"];
+      var STATUS_LABEL = { rascunho: "Rascunho", enviado: "Enviado", aprovado: "Aprovado" };
+
+      function newItem(partial) {
+        var base = { id: uid(), nome: "", categoria: "material", qtd: "1", unidade: "un", preco: "" };
+        if (partial) for (var k in partial) base[k] = partial[k];
+        if (!base.id) base.id = uid();
+        return base;
+      }
+      function blankForm() {
+        return {
+          cliente: "", projeto: "", status: "rascunho", largura: "", altura: "",
+          items: [newItem()], dias: "", valorDia: "", frete: "", outrosCustos: "",
+          margem: "30", taxas: "0", desconto: "0", entradaPct: "50",
+          parcelas: "3", validadeDias: "15"
+        };
+      }
+      function exampleForm() {
+        return {
+          cliente: "", projeto: "Guarda-roupa sob medida 6 portas", status: "rascunho",
+          largura: "2,70", altura: "2,40",
+          items: [
+            newItem({ nome: "Chapa MDF 18mm branco tx", categoria: "material", qtd: "4", unidade: "chapa", preco: "389,90" }),
+            newItem({ nome: "Chapa MDF 6mm (fundo)", categoria: "material", qtd: "2", unidade: "chapa", preco: "189,90" }),
+            newItem({ nome: "Fita de borda 22mm", categoria: "material", qtd: "60", unidade: "m", preco: "1,80" }),
+            newItem({ nome: "Dobradiça com amortecedor", categoria: "ferragem", qtd: "18", unidade: "un", preco: "12,50" }),
+            newItem({ nome: "Corrediça telescópica 45cm", categoria: "ferragem", qtd: "4", unidade: "par", preco: "38,90" }),
+            newItem({ nome: "Puxador perfil alumínio", categoria: "ferragem", qtd: "6", unidade: "un", preco: "24,90" }),
+            newItem({ nome: "Parafusos, buchas e cola", categoria: "outro", qtd: "1", unidade: "cx", preco: "85,00" })
+          ],
+          dias: "3", valorDia: "350,00", frete: "150,00", outrosCustos: "0",
+          margem: "30", taxas: "0", desconto: "0", entradaPct: "50",
+          parcelas: "3", validadeDias: "15"
+        };
+      }
+
+      var PRESETS = [
+        { nome: "Chapa MDF 18mm", categoria: "material", unidade: "chapa" },
+        { nome: "Chapa MDF 15mm", categoria: "material", unidade: "chapa" },
+        { nome: "Chapa MDF 6mm (fundo)", categoria: "material", unidade: "chapa" },
+        { nome: "Fita de borda", categoria: "material", unidade: "m" },
+        { nome: "Dobradiça com amortecedor", categoria: "ferragem", unidade: "un" },
+        { nome: "Corrediça telescópica", categoria: "ferragem", unidade: "par" },
+        { nome: "Puxador", categoria: "ferragem", unidade: "un" },
+        { nome: "Parafusos e buchas", categoria: "ferragem", unidade: "cx" },
+        { nome: "Cola e consumíveis", categoria: "outro", unidade: "un" }
+      ];
+
+      var TEMPLATES = [
+        {
+          id: "branco", nome: "Em branco",
+          desc: "Começa do zero, com um item vazio para você montar do seu jeito.",
+          build: function () { return blankForm(); }
+        },
+        {
+          id: "guarda-roupa", nome: "Guarda-roupa sob medida",
+          desc: "Chapas, fundo, fita de borda, dobradiças, corrediças e puxadores já listados.",
+          build: function () {
+            var f = blankForm();
+            f.projeto = "Guarda-roupa sob medida";
+            f.items = [
+              newItem({ nome: "Chapa MDF 18mm", categoria: "material", qtd: "4", unidade: "chapa" }),
+              newItem({ nome: "Chapa MDF 6mm (fundo)", categoria: "material", qtd: "2", unidade: "chapa" }),
+              newItem({ nome: "Fita de borda 22mm", categoria: "material", qtd: "60", unidade: "m" }),
+              newItem({ nome: "Dobradiça com amortecedor", categoria: "ferragem", qtd: "18", unidade: "un" }),
+              newItem({ nome: "Corrediça telescópica 45cm", categoria: "ferragem", qtd: "4", unidade: "par" }),
+              newItem({ nome: "Puxador", categoria: "ferragem", qtd: "6", unidade: "un" }),
+              newItem({ nome: "Parafusos, buchas e cola", categoria: "outro", qtd: "1", unidade: "cx" })
+            ];
+            f.dias = "3";
+            return f;
+          }
+        },
+        {
+          id: "cozinha", nome: "Cozinha planejada",
+          desc: "Armários baixos e aéreos: chapas, fundo, ferragens de gaveta e porta.",
+          build: function () {
+            var f = blankForm();
+            f.projeto = "Cozinha planejada";
+            f.items = [
+              newItem({ nome: "Chapa MDF 18mm (caixas)", categoria: "material", qtd: "3", unidade: "chapa" }),
+              newItem({ nome: "Chapa MDF 15mm (portas e frentes)", categoria: "material", qtd: "2", unidade: "chapa" }),
+              newItem({ nome: "Chapa MDF 6mm (fundo)", categoria: "material", qtd: "2", unidade: "chapa" }),
+              newItem({ nome: "Fita de borda 22mm", categoria: "material", qtd: "50", unidade: "m" }),
+              newItem({ nome: "Dobradiça com amortecedor", categoria: "ferragem", qtd: "14", unidade: "un" }),
+              newItem({ nome: "Corrediça telescópica 45cm", categoria: "ferragem", qtd: "6", unidade: "par" }),
+              newItem({ nome: "Puxador", categoria: "ferragem", qtd: "10", unidade: "un" }),
+              newItem({ nome: "Parafusos, buchas e cola", categoria: "outro", qtd: "1", unidade: "cx" })
+            ];
+            f.dias = "4";
+            return f;
+          }
+        },
+        {
+          id: "painel", nome: "Painel de TV / home theater",
+          desc: "Painel, rack e nichos com fita de LED e consumíveis.",
+          build: function () {
+            var f = blankForm();
+            f.projeto = "Painel de TV com rack";
+            f.items = [
+              newItem({ nome: "Chapa MDF 18mm", categoria: "material", qtd: "2", unidade: "chapa" }),
+              newItem({ nome: "Chapa MDF 15mm", categoria: "material", qtd: "1", unidade: "chapa" }),
+              newItem({ nome: "Fita de borda 22mm", categoria: "material", qtd: "30", unidade: "m" }),
+              newItem({ nome: "Dobradiça com amortecedor", categoria: "ferragem", qtd: "4", unidade: "un" }),
+              newItem({ nome: "Puxador", categoria: "ferragem", qtd: "2", unidade: "un" }),
+              newItem({ nome: "Fita de LED com fonte", categoria: "outro", qtd: "1", unidade: "un" }),
+              newItem({ nome: "Parafusos, buchas e cola", categoria: "outro", qtd: "1", unidade: "cx" })
+            ];
+            f.dias = "2";
+            return f;
+          }
+        },
+        {
+          id: "mesa", nome: "Mesa / escrivaninha",
+          desc: "Tampo, gaveteiro e ferragens básicas para peça avulsa.",
+          build: function () {
+            var f = blankForm();
+            f.projeto = "Mesa / escrivaninha sob medida";
+            f.items = [
+              newItem({ nome: "Chapa MDF 18mm", categoria: "material", qtd: "1", unidade: "chapa" }),
+              newItem({ nome: "Fita de borda 22mm", categoria: "material", qtd: "14", unidade: "m" }),
+              newItem({ nome: "Corrediça telescópica 40cm", categoria: "ferragem", qtd: "2", unidade: "par" }),
+              newItem({ nome: "Puxador", categoria: "ferragem", qtd: "2", unidade: "un" }),
+              newItem({ nome: "Parafusos, buchas e cola", categoria: "outro", qtd: "1", unidade: "cx" })
+            ];
+            f.dias = "1";
+            return f;
+          }
+        },
+        {
+          id: "exemplo", nome: "Exemplo com preços preenchidos",
+          desc: "O guarda-roupa de demonstração, para estudar como a conta é montada.",
+          build: function () { return exampleForm(); }
+        }
+      ];
+
+      function itemSubtotal(item) { return parseNum(item.qtd) * parseNum(item.preco); }
+
+      function computeTotals(form) {
+        var materiais = 0, ferragens = 0, outrosItens = 0;
+        form.items.forEach(function (item) {
+          var sub = itemSubtotal(item);
+          if (item.categoria === "material") materiais += sub;
+          else if (item.categoria === "ferragem") ferragens += sub;
+          else outrosItens += sub;
+        });
+        var maoDeObra = parseNum(form.dias) * parseNum(form.valorDia);
+        var extras = parseNum(form.frete) + parseNum(form.outrosCustos);
+        var custo = materiais + ferragens + outrosItens + maoDeObra + extras;
+        var lucro = custo * (parseNum(form.margem) / 100);
+        var subtotal = custo + lucro;
+        var taxasValor = subtotal * (parseNum(form.taxas) / 100);
+        var antesDesconto = subtotal + taxasValor;
+        var descontoValor = antesDesconto * (parseNum(form.desconto) / 100);
+        var precoFinal = Math.max(0, antesDesconto - descontoValor);
+        var entrada = precoFinal * Math.min(parseNum(form.entradaPct), 100) / 100;
+        var restante = precoFinal - entrada;
+        var numParcelas = Math.max(1, Math.round(parseNum(form.parcelas)) || 1);
+        var area = parseNum(form.largura) * parseNum(form.altura);
+        return {
+          materiais: materiais, ferragens: ferragens, outrosItens: outrosItens,
+          maoDeObra: maoDeObra, extras: extras, custo: custo, lucro: lucro,
+          taxasValor: taxasValor, descontoValor: descontoValor, precoFinal: precoFinal,
+          entrada: entrada, restante: restante, numParcelas: numParcelas,
+          valorParcela: restante / numParcelas, area: area,
+          precoM2: area > 0 ? precoFinal / area : 0
+        };
+      }
+
+      /* ================= armazenamento no aparelho =================
+         Versão pública: cada comprador usa no próprio celular/computador,
+         então os orçamentos ficam guardados no navegador dele, com
+         exportação de backup para trocar de aparelho. */
+      var STORE_KEY = "calculadora-marcenaria-v1";
+      var storageOk = true;
+      var memoryFallback = null;
+      function storeRead() {
+        try {
+          var raw = window.localStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          storageOk = false;
+          return memoryFallback;
+        }
+      }
+      function storeWrite(data) {
+        memoryFallback = data;
+        try {
+          window.localStorage.setItem(STORE_KEY, JSON.stringify(data));
+        } catch (e) {
+          storageOk = false;
+        }
+      }
+
+      var state = {
+        view: "calc",
+        form: exampleForm(),
+        isExample: true,
+        editingId: null,
+        orcamentos: [],
+        settings: { empresa: "", responsavel: "", whatsapp: "", cidade: "" },
+        search: "",
+        filter: "todos",
+        confirmDeleteId: null,
+        confirmClear: false
+      };
+
+      function persist() {
+        storeWrite({
+          orcamentos: state.orcamentos,
+          settings: state.settings,
+          draft: state.isExample ? null : { form: state.form, editingId: state.editingId }
+        });
+      }
+      function loadPersisted() {
+        var data = storeRead();
+        if (!data) return;
+        if (Array.isArray(data.orcamentos)) state.orcamentos = data.orcamentos;
+        if (data.settings) {
+          ["empresa", "responsavel", "whatsapp", "cidade"].forEach(function (k) {
+            if (typeof data.settings[k] === "string") state.settings[k] = data.settings[k];
+          });
+        }
+        if (data.draft && data.draft.form && Array.isArray(data.draft.form.items)) {
+          state.form = normalizeForm(data.draft.form);
+          state.editingId = data.draft.editingId || null;
+          state.isExample = false;
+        }
+      }
+      function normalizeForm(raw) {
+        var f = blankForm();
+        ["cliente", "projeto", "largura", "altura", "dias", "valorDia", "frete",
+         "outrosCustos", "margem", "taxas", "desconto", "entradaPct", "parcelas",
+         "validadeDias"].forEach(function (k) {
+          if (raw[k] != null) f[k] = String(raw[k]);
+        });
+        if (STATUS_LABEL[raw.status]) f.status = raw.status;
+        if (Array.isArray(raw.items) && raw.items.length) {
+          f.items = raw.items.map(function (it) {
+            return newItem({
+              id: it.id || uid(),
+              nome: String(it.nome || ""),
+              categoria: ["material", "ferragem", "outro"].indexOf(it.categoria) >= 0 ? it.categoria : "material",
+              qtd: String(it.qtd == null ? "1" : it.qtd),
+              unidade: UNIDADES.indexOf(it.unidade) >= 0 ? it.unidade : "un",
+              preco: String(it.preco == null ? "" : it.preco)
+            });
+          });
+        }
+        return f;
+      }
+      function cloneForm(form) { return normalizeForm(JSON.parse(JSON.stringify(form))); }
+
+      /* ================= referências ================= */
+      function $(id) { return document.getElementById(id); }
+      var toastTimer = null;
+      function showToast(msg, error) {
+        var t = $("toast");
+        t.innerHTML = (error ? I.x : I.check) + "<span>" + esc(msg) + "</span>";
+        t.className = "toast show" + (error ? " error" : "");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { t.className = "toast"; }, 4600);
+      }
+
+      /* ================= texto para o cliente ================= */
+      function whatsappText(form, totals) {
+        var lines = [];
+        var projeto = form.projeto.trim() || "móvel sob medida";
+        var cliente = form.cliente.trim();
+        lines.push(cliente ? "Olá, " + cliente + "!" : "Olá!");
+        lines.push("Segue o orçamento do seu projeto: *" + projeto + "*");
+        lines.push("");
+        var largura = parseNum(form.largura), altura = parseNum(form.altura);
+        if (largura > 0 && altura > 0) {
+          lines.push("📐 Medidas: " + fmtNum(largura) + " m × " + fmtNum(altura) + " m");
+        }
+        lines.push("💰 Valor total: *" + fmtBRL(totals.precoFinal) + "*");
+        if (totals.entrada > 0 && totals.restante > 0) {
+          lines.push("Entrada de " + fmtBRL(totals.entrada) + " e o restante em " +
+            totals.numParcelas + "x de " + fmtBRL(totals.valorParcela));
+        } else if (totals.numParcelas > 1 && totals.restante > 0) {
+          lines.push("Ou em " + totals.numParcelas + "x de " + fmtBRL(totals.valorParcela));
+        }
+        var validade = Math.round(parseNum(form.validadeDias));
+        if (validade > 0) {
+          lines.push("");
+          lines.push("Orçamento válido por " + validade + " dias. Qualquer dúvida, é só chamar!");
+        }
+        var assinatura = state.settings.empresa.trim() || state.settings.responsavel.trim();
+        if (assinatura) {
+          lines.push("");
+          lines.push("— " + assinatura);
+        }
+        return lines.join("\n");
+      }
+      function copyText(text, okMsg) {
+        function done() { showToast(okMsg); }
+        function fallback() {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed"; area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { showToast("Não deu para copiar automaticamente neste aparelho.", true); }
+          area.remove();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else fallback();
+      }
+
+      /* ================= calculadora: render ================= */
+      var FIELD_IDS = ["projeto", "cliente", "status", "largura", "altura", "dias",
+        "valorDia", "frete", "outrosCustos", "margem", "taxas", "desconto",
+        "validadeDias", "entradaPct", "parcelas"];
+
+      function syncFormInputs() {
+        FIELD_IDS.forEach(function (k) {
+          var el = $("f-" + k);
+          if (el) el.value = state.form[k];
+        });
+        $("example-note").hidden = !state.isExample;
+        $("calc-title").textContent = state.editingId ? "Editar orçamento" : "Novo orçamento";
+      }
+
+      function renderChips() {
+        $("preset-chips").innerHTML = PRESETS.map(function (p, i) {
+          return '<button type="button" class="chip" data-preset="' + i + '">' + I.plus + esc(p.nome) + "</button>";
+        }).join("");
+      }
+
+      function renderItems() {
+        var html = state.form.items.map(function (item, index) {
+          var cats = [["material", "Material"], ["ferragem", "Ferragem"], ["outro", "Outro"]]
+            .map(function (c) {
+              return '<option value="' + c[0] + '"' + (item.categoria === c[0] ? " selected" : "") + ">" + c[1] + "</option>";
+            }).join("");
+          var uns = UNIDADES.map(function (u) {
+            return '<option value="' + esc(u) + '"' + (item.unidade === u ? " selected" : "") + ">" + esc(u) + "</option>";
+          }).join("");
+          return '' +
+          '<div class="item" data-item-row="' + item.id + '">' +
+            '<div class="item-head">' +
+              '<input class="txt" type="text" data-item-field="nome" data-item-id="' + item.id + '" value="' + esc(item.nome) + '" placeholder="Nome do item (ex.: Chapa MDF 18mm)" aria-label="Nome do item ' + (index + 1) + '" autocomplete="off" />' +
+              '<button type="button" class="icon-btn" data-remove-item="' + item.id + '" aria-label="Remover item ' + (index + 1) + (item.nome ? ": " + esc(item.nome) : "") + '">' + I.trash + "</button>" +
+            "</div>" +
+            '<div class="item-grid">' +
+              '<div class="field"><label class="flabel small" for="' + item.id + '-cat">Tipo</label>' +
+                '<select class="txt" id="' + item.id + '-cat" data-item-field="categoria" data-item-id="' + item.id + '">' + cats + "</select></div>" +
+              '<div class="field"><label class="flabel small" for="' + item.id + '-un">Unidade</label>' +
+                '<select class="txt" id="' + item.id + '-un" data-item-field="unidade" data-item-id="' + item.id + '">' + uns + "</select></div>" +
+            "</div>" +
+            '<div class="item-nums">' +
+              '<div class="field"><label class="flabel small" for="' + item.id + '-qtd">Qtd.</label>' +
+                '<input class="txt" id="' + item.id + '-qtd" type="text" inputmode="decimal" data-item-field="qtd" data-item-id="' + item.id + '" value="' + esc(item.qtd) + '" placeholder="1" autocomplete="off" /></div>' +
+              '<div class="field"><label class="flabel small" for="' + item.id + '-preco">Preço unitário</label>' +
+                '<div class="affix has-pre"><span class="pre">R$</span>' +
+                '<input class="txt" id="' + item.id + '-preco" type="text" inputmode="decimal" data-item-field="preco" data-item-id="' + item.id + '" data-money="1" value="' + esc(item.preco) + '" placeholder="0,00" autocomplete="off" /></div></div>' +
+              '<div class="subtotal"><div class="cap">Subtotal</div>' +
+                '<div class="val" data-subtotal="' + item.id + '">' + fmtBRL(itemSubtotal(item)) + "</div></div>" +
+            "</div>" +
+          "</div>";
+        }).join("");
+        $("items-list").innerHTML = html;
+      }
+
+      function brow(label, value, cls) {
+        return '<div class="brow' + (cls ? " " + cls : "") + '"><dt>' + esc(label) +
+          "</dt><dd>" + fmtBRL(value) + "</dd></div>";
+      }
+
+      function renderSummary() {
+        var form = state.form;
+        var t = computeTotals(form);
+        var materiaisTotal = t.materiais + t.ferragens + t.outrosItens;
+        var barBase = Math.max(t.custo + t.lucro, 0.01);
+        var segments = [
+          { label: "Materiais e ferragens", value: materiaisTotal, color: "#e8762c" },
+          { label: "Mão de obra", value: t.maoDeObra, color: "#d9a05b" },
+          { label: "Frete e outros", value: t.extras, color: "#9a7f63" },
+          { label: "Lucro", value: t.lucro, color: "#4cc27e" }
+        ].filter(function (s) { return s.value > 0; });
+
+        var html = '<div class="summary-head">' +
+          '<div class="cap">Preço final</div>' +
+          '<div class="summary-price">' + fmtBRL(t.precoFinal) + "</div>";
+        if (t.area > 0) {
+          html += '<div class="summary-m2">' + fmtBRL(t.precoM2) + "/m² · área de " + fmtNum(t.area) + " m²</div>";
+        }
+        if (segments.length) {
+          html += '<div class="comp-bar" role="img" aria-label="Composição do preço: ' +
+            esc(segments.map(function (s) { return s.label + " " + fmtBRL(s.value); }).join(", ")) + '">' +
+            segments.map(function (s) {
+              return '<div style="width:' + ((s.value / barBase) * 100).toFixed(2) + '%;background:' + s.color + '"></div>';
+            }).join("") + "</div>" +
+            '<ul class="comp-legend">' + segments.map(function (s) {
+              return '<li><span class="dot" style="background:' + s.color + '"></span>' + esc(s.label) + "</li>";
+            }).join("") + "</ul>";
+        }
+        html += "</div>";
+
+        html += '<dl class="breakdown" style="margin:0">';
+        html += brow("Materiais", t.materiais);
+        html += brow("Ferragens", t.ferragens);
+        if (t.outrosItens > 0) html += brow("Outros itens", t.outrosItens);
+        html += brow("Mão de obra", t.maoDeObra);
+        if (t.extras > 0) html += brow("Frete e outros custos", t.extras);
+        html += '<div class="brow total"><dt>Custo total</dt><dd>' + fmtBRL(t.custo) + "</dd></div>";
+        html += brow("Margem de lucro (" + (form.margem || "0") + "%)", t.lucro, "pos");
+        if (t.taxasValor > 0) html += brow("Taxas (" + form.taxas + "%)", t.taxasValor);
+        if (t.descontoValor > 0) {
+          html += '<div class="brow pos"><dt>Desconto (' + esc(form.desconto) + '%)</dt><dd>−' + fmtBRL(t.descontoValor) + "</dd></div>";
+        }
+        html += "</dl>";
+
+        if (t.precoFinal > 0) {
+          html += '<div class="terms-box">' +
+            '<div class="brow"><dt>Entrada (' + esc(form.entradaPct || "0") + '%)</dt><dd>' + fmtBRL(t.entrada) + "</dd></div>" +
+            '<div class="brow"><dt>Restante em ' + t.numParcelas + 'x</dt><dd>' + fmtBRL(t.valorParcela) + "</dd></div>" +
+            "</div>";
+        }
+
+        var waHref = "https://wa.me/?text=" + encodeURIComponent(whatsappText(form, t));
+        html += '<div class="summary-actions">' +
+          '<button type="button" class="btn-primary" id="btn-save">' + I.save +
+            (state.editingId ? "Salvar alterações" : "Salvar orçamento") + "</button>";
+        if (state.editingId) {
+          html += '<button type="button" class="link-light" id="btn-save-new">Salvar como um novo orçamento</button>';
+        }
+        html += '<button type="button" class="btn-ghost-light" id="btn-proposal">' + I.file + "Ver proposta do cliente</button>" +
+          '<div class="btn-pair">' +
+            '<button type="button" class="btn-ghost-light" id="btn-copy">' + I.copy + "Copiar resumo</button>" +
+            '<a class="btn-ghost-light" href="' + waHref + '" target="_blank" rel="noreferrer">' + I.whats + "WhatsApp</a>" +
+          "</div>" +
+          '<p class="summary-note">A proposta e o resumo mostram só o projeto, o preço e as condições — sem os seus custos nem a margem.</p>' +
+          "</div>";
+
+        $("summary").innerHTML = html;
+        $("mobile-price").textContent = fmtBRL(t.precoFinal);
+
+        var areaHint = $("area-hint");
+        if (t.area > 0) {
+          areaHint.hidden = false;
+          areaHint.innerHTML = "Área de frente: <strong>" + fmtNum(t.area) + " m²</strong> — o preço por m² aparece no resumo.";
+        } else areaHint.hidden = true;
+
+        var laborHint = $("labor-hint");
+        if (t.maoDeObra > 0) {
+          laborHint.hidden = false;
+          laborHint.innerHTML = "Mão de obra: <strong>" + fmtBRL(t.maoDeObra) + "</strong>";
+        } else laborHint.hidden = true;
+
+        state.form.items.forEach(function (item) {
+          var el = document.querySelector('[data-subtotal="' + item.id + '"]');
+          if (el) el.textContent = fmtBRL(itemSubtotal(item));
+        });
+        updateSavedTabLabel();
+      }
+
+      function updateSavedTabLabel() {
+        var n = state.orcamentos.length;
+        $("tab-salvos-label").textContent = "Salvos" + (n > 0 ? " (" + n + ")" : "");
+      }
+
+      function touched() {
+        state.isExample = false;
+        $("example-note").hidden = true;
+        persist();
+        renderSummary();
+      }
+
+      function loadForm(form, editingId, isExample) {
+        state.form = form;
+        state.editingId = editingId || null;
+        state.isExample = !!isExample;
+        syncFormInputs();
+        renderItems();
+        renderSummary();
+        persist();
+      }
+
+      /* ================= salvar / abrir / excluir ================= */
+      function saveCurrent(asNew) {
+        var form = state.form;
+        var t = computeTotals(form);
+        if (!form.projeto.trim() && !form.cliente.trim()) {
+          showToast("Dê um nome ao projeto (ou ao cliente) para salvar.", true);
+          var p = $("f-projeto"); if (p) p.focus();
+          return;
+        }
+        if (t.precoFinal <= 0) {
+          showToast("Preencha ao menos um item com preço para salvar.", true);
+          return;
+        }
+        var now = Date.now();
+        if (state.editingId && !asNew) {
+          var found = null;
+          state.orcamentos.forEach(function (o) { if (o.id === state.editingId) found = o; });
+          if (found) {
+            found.form = cloneForm(form);
+            found.custo = t.custo;
+            found.precoFinal = t.precoFinal;
+            found.updatedAt = now;
+          } else {
+            state.editingId = null;
+          }
+        }
+        if (!state.editingId || asNew) {
+          var novo = {
+            id: uid(), form: cloneForm(form), custo: t.custo,
+            precoFinal: t.precoFinal, createdAt: now, updatedAt: now
+          };
+          state.orcamentos.unshift(novo);
+          state.editingId = novo.id;
+        }
+        state.isExample = false;
+        persist();
+        syncFormInputs();
+        renderSummary();
+        showToast(asNew ? "Cópia salva como novo orçamento." : "Orçamento salvo neste aparelho.");
+      }
+
+      function openSaved(id) {
+        var found = null;
+        state.orcamentos.forEach(function (o) { if (o.id === id) found = o; });
+        if (!found) return;
+        loadForm(cloneForm(found.form), found.id, false);
+        setView("calc");
+        window.scrollTo({ top: 0 });
+      }
+      function duplicateSaved(id) {
+        var found = null;
+        state.orcamentos.forEach(function (o) { if (o.id === id) found = o; });
+        if (!found) return;
+        var copy = cloneForm(found.form);
+        copy.projeto = (copy.projeto || "Orçamento") + " (cópia)";
+        var now = Date.now();
+        state.orcamentos.unshift({
+          id: uid(), form: copy, custo: found.custo,
+          precoFinal: found.precoFinal, createdAt: now, updatedAt: now
+        });
+        persist();
+        renderSaved();
+        updateSavedTabLabel();
+        showToast("Orçamento duplicado.");
+      }
+      function deleteSaved(id) {
+        state.orcamentos = state.orcamentos.filter(function (o) { return o.id !== id; });
+        if (state.editingId === id) state.editingId = null;
+        state.confirmDeleteId = null;
+        persist();
+        renderSaved();
+        syncFormInputs();
+        renderSummary();
+        showToast("Orçamento excluído.");
+      }
+
+      /* ================= tela de salvos ================= */
+      function renderSaved() {
+        var root = $("saved-root");
+        var all = state.orcamentos.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+        var term = state.search.trim().toLowerCase();
+        var visible = all.filter(function (o) {
+          var f = o.form;
+          return (state.filter === "todos" || f.status === state.filter) &&
+            (!term || (f.projeto || "").toLowerCase().indexOf(term) >= 0 ||
+             (f.cliente || "").toLowerCase().indexOf(term) >= 0);
+        });
+
+        var html = "";
+        if (!storageOk) {
+          html += '<div class="storage-warn"><strong>Atenção:</strong> este navegador não permitiu guardar os dados no aparelho (pode ser uma janela anônima). Exporte um backup antes de fechar para não perder os orçamentos.</div>';
+        }
+        html += '<div class="saved-tools">' +
+          '<div class="search-box">' + I.search +
+            '<input class="txt" type="search" id="saved-search" value="' + esc(state.search) + '" placeholder="Buscar por projeto ou cliente…" aria-label="Buscar orçamento por projeto ou cliente" />' +
+          "</div>" +
+          '<div class="filter-row" role="group" aria-label="Filtrar por situação">' +
+            ["todos", "rascunho", "enviado", "aprovado"].map(function (s) {
+              return '<button type="button" class="filter-btn" data-filter="' + s + '" aria-pressed="' +
+                (state.filter === s) + '">' + (s === "todos" ? "Todos" : STATUS_LABEL[s]) + "</button>";
+            }).join("") +
+          "</div></div>";
+
+        html += '<div class="backup-row">' +
+          '<button type="button" class="btn-soft" id="btn-export">' + I.download + "Exportar backup</button>" +
+          '<button type="button" class="btn-soft" id="btn-import">' + I.upload + "Importar backup</button>" +
+          '<span class="backup-note">Os orçamentos ficam neste aparelho. Exporte o backup para guardar uma cópia ou passar para outro celular.</span>' +
+          "</div>";
+
+        if (all.length === 0) {
+          html += '<div class="empty">' + I.folder +
+            "<h3>Nenhum orçamento salvo ainda</h3>" +
+            "<p>Monte o primeiro na calculadora e toque em “Salvar orçamento” — ele fica guardado aqui para você reabrir, duplicar e acompanhar.</p>" +
+            '<button type="button" id="btn-empty-new">Criar orçamento</button></div>';
+        } else if (visible.length === 0) {
+          html += '<p class="no-results">Nenhum orçamento encontrado com esse filtro.</p>';
+        } else {
+          var dateFmt = new Intl.DateTimeFormat("pt-BR", {
+            day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
+          });
+          html += '<ul class="saved-grid">' + visible.map(function (o) {
+            var f = o.form;
+            var meta = (f.cliente ? f.cliente + " · " : "") + dateFmt.format(new Date(o.updatedAt));
+            var actions;
+            if (state.confirmDeleteId === o.id) {
+              actions = '<div class="confirm-row"><p>Excluir de vez?</p>' +
+                '<button type="button" class="btn-danger" data-confirm-delete="' + o.id + '">Excluir</button>' +
+                '<button type="button" class="btn-neutral" data-cancel-delete="1">Voltar</button></div>';
+            } else {
+              actions = '<div class="saved-actions">' +
+                '<button type="button" class="open" data-open="' + o.id + '">Abrir</button>' +
+                '<button type="button" class="dup" data-duplicate="' + o.id + '">Duplicar</button>' +
+                '<button type="button" class="del" data-delete="' + o.id + '" aria-label="Excluir orçamento ' + esc(f.projeto || "") + '">' + I.trash + "</button></div>";
+            }
+            return '<li class="saved-card">' +
+              '<div class="saved-top"><div style="min-width:0">' +
+                '<div class="saved-name">' + esc(f.projeto || "Sem nome") + "</div>" +
+                '<div class="saved-meta">' + esc(meta) + "</div></div>" +
+                '<span class="badge ' + f.status + '">' + STATUS_LABEL[f.status] + "</span></div>" +
+              '<div class="saved-price">' + fmtBRL(o.precoFinal) + "</div>" +
+              '<div class="saved-cost">Custo ' + fmtBRL(o.custo) + " · lucro " +
+                fmtBRL(Math.max(0, o.precoFinal - o.custo)) + "</div>" +
+              actions + "</li>";
+          }).join("") + "</ul>";
+        }
+        root.innerHTML = html;
+        updateSavedTabLabel();
+      }
+
+      /* ================= backup ================= */
+      function exportBackup() {
+        var payload = {
+          app: "calculadora-orcamento-marcenaria",
+          versao: 1,
+          exportadoEm: new Date().toISOString(),
+          settings: state.settings,
+          orcamentos: state.orcamentos
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = "backup-orcamentos-marcenaria-" + stamp + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        showToast("Backup exportado — guarde o arquivo em lugar seguro.");
+      }
+      function importBackup(file) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result || ""));
+            var list = Array.isArray(data) ? data : data.orcamentos;
+            if (!Array.isArray(list)) throw new Error("formato");
+            var existing = {};
+            state.orcamentos.forEach(function (o) { existing[o.id] = true; });
+            var added = 0;
+            list.forEach(function (raw) {
+              if (!raw || !raw.form) return;
+              var form = normalizeForm(raw.form);
+              var t = computeTotals(form);
+              var id = raw.id && !existing[raw.id] ? raw.id : uid();
+              existing[id] = true;
+              state.orcamentos.unshift({
+                id: id, form: form,
+                custo: typeof raw.custo === "number" ? raw.custo : t.custo,
+                precoFinal: typeof raw.precoFinal === "number" ? raw.precoFinal : t.precoFinal,
+                createdAt: raw.createdAt || Date.now(),
+                updatedAt: raw.updatedAt || Date.now()
+              });
+              added += 1;
+            });
+            if (data.settings) {
+              ["empresa", "responsavel", "whatsapp", "cidade"].forEach(function (k) {
+                if (typeof data.settings[k] === "string" && data.settings[k]) state.settings[k] = data.settings[k];
+              });
+            }
+            persist();
+            renderSaved();
+            renderHelp();
+            showToast(added > 0
+              ? added + (added === 1 ? " orçamento importado." : " orçamentos importados.")
+              : "Nenhum orçamento novo nesse arquivo.", added === 0);
+          } catch (e) {
+            showToast("Esse arquivo não é um backup válido da calculadora.", true);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ================= proposta ================= */
+      function renderProposal() {
+        var form = state.form;
+        var t = computeTotals(form);
+        var s = state.settings;
+        var empresa = s.empresa.trim() || "Minha Marcenaria";
+        var contato = [];
+        if (s.responsavel.trim()) contato.push(s.responsavel.trim());
+        if (s.whatsapp.trim()) contato.push("WhatsApp " + s.whatsapp.trim());
+        if (s.cidade.trim()) contato.push(s.cidade.trim());
+        var hoje = new Intl.DateTimeFormat("pt-BR", {
+          day: "2-digit", month: "long", year: "numeric"
+        }).format(new Date());
+        var validade = Math.round(parseNum(form.validadeDias));
+
+        var scopeItems = form.items.filter(function (it) { return it.nome.trim(); });
+        var scope = scopeItems.length
+          ? '<div class="p-scope-cap">O que está incluído</div><ul>' +
+            scopeItems.map(function (it) {
+              var qtd = parseNum(it.qtd);
+              return "<li>" + esc(it.nome.trim()) +
+                (qtd > 0 ? " — " + fmtNum(qtd) + " " + esc(it.unidade) : "") + "</li>";
+            }).join("") + "</ul>"
+          : "";
+
+        var largura = parseNum(form.largura), altura = parseNum(form.altura);
+        var medidas = largura > 0 && altura > 0
+          ? '<div class="p-medidas">Medidas: ' + fmtNum(largura) + " m × " + fmtNum(altura) +
+            " m (" + fmtNum(t.area) + " m² de frente)</div>"
+          : "";
+
+        var terms = "";
+        if (t.precoFinal > 0) {
+          terms = '<div class="p-terms">';
+          if (t.entrada > 0 && t.restante > 0) {
+            terms += '<div class="brow"><dt>Entrada para iniciar (' + esc(form.entradaPct || "0") + '%)</dt><dd>' + fmtBRL(t.entrada) + "</dd></div>" +
+              '<div class="brow"><dt>Restante em ' + t.numParcelas + 'x sem juros</dt><dd>' + fmtBRL(t.valorParcela) + "</dd></div>";
+          } else if (t.numParcelas > 1 && t.restante > 0) {
+            terms += '<div class="brow"><dt>Parcelamento</dt><dd>' + t.numParcelas + "x de " + fmtBRL(t.valorParcela) + "</dd></div>";
+          } else {
+            terms += '<div class="brow"><dt>Pagamento</dt><dd>à vista</dd></div>';
+          }
+          terms += "</div>";
+        }
+
+        $("proposal-root").innerHTML =
+          '<div class="proposal">' +
+            '<div class="p-brand"><div>' +
+              '<div class="p-empresa">' + esc(empresa) + "</div>" +
+              (contato.length ? '<div class="p-contato">' + contato.map(esc).join("<br />") + "</div>" : "") +
+            '</div><div class="p-doc"><strong>Proposta de orçamento</strong><br />' + esc(hoje) +
+              (validade > 0 ? "<br />Válida por " + validade + " dias" : "") + "</div></div>" +
+            "<h3>" + esc(form.projeto.trim() || "Móvel sob medida") + "</h3>" +
+            (form.cliente.trim() ? '<div class="p-cliente">Preparado para ' + esc(form.cliente.trim()) + "</div>" : "") +
+            medidas + scope +
+            '<div class="p-total"><span class="cap">Valor total</span><span class="val">' + fmtBRL(t.precoFinal) + "</span></div>" +
+            terms +
+            '<div class="p-foot">Móvel feito sob medida, com materiais e ferragens descritos acima. ' +
+            "O prazo de entrega é combinado na aprovação desta proposta" +
+            (validade > 0 ? ", que vale por " + validade + " dias a partir de hoje" : "") +
+            ". Qualquer dúvida, é só chamar — obrigado pela confiança!</div>" +
+          "</div>";
+
+        $("btn-prop-whats").href = "https://wa.me/?text=" + encodeURIComponent(whatsappText(form, t));
+      }
+      function openProposal() {
+        var t = computeTotals(state.form);
+        if (t.precoFinal <= 0) {
+          showToast("Preencha ao menos um item com preço para gerar a proposta.", true);
+          return;
+        }
+        renderProposal();
+        openOverlay("overlay-proposta");
+      }
+
+      /* ================= ajuda / ajustes ================= */
+      function renderHelp() {
+        var s = state.settings;
+        $("help-root").innerHTML =
+        '<div class="help-grid">' +
+          '<section class="card help-card" aria-labelledby="help-empresa">' +
+            '<h2 id="help-empresa"><span class="num">★</span>Dados da sua marcenaria</h2>' +
+            '<p class="lead">Aparecem no topo da proposta que você envia ao cliente. Preencha uma vez e pronto.</p>' +
+            '<div class="space-y">' +
+              '<div class="field"><label class="flabel" for="s-empresa">Nome da marcenaria</label>' +
+                '<input class="txt" id="s-empresa" type="text" data-setting="empresa" value="' + esc(s.empresa) + '" placeholder="Ex.: Marcenaria do João" autocomplete="organization" /></div>' +
+              '<div class="field"><label class="flabel" for="s-responsavel">Seu nome</label>' +
+                '<input class="txt" id="s-responsavel" type="text" data-setting="responsavel" value="' + esc(s.responsavel) + '" placeholder="Ex.: João Silva" autocomplete="name" /></div>' +
+              '<div class="grid2-resp">' +
+                '<div class="field"><label class="flabel" for="s-whatsapp">WhatsApp</label>' +
+                  '<input class="txt" id="s-whatsapp" type="tel" data-setting="whatsapp" value="' + esc(s.whatsapp) + '" placeholder="(11) 99999-9999" autocomplete="tel" /></div>' +
+                '<div class="field"><label class="flabel" for="s-cidade">Cidade</label>' +
+                  '<input class="txt" id="s-cidade" type="text" data-setting="cidade" value="' + esc(s.cidade) + '" placeholder="Ex.: Campinas – SP" autocomplete="address-level2" /></div>' +
+              "</div>" +
+            "</div>" +
+            '<div class="danger-zone">' +
+              (state.confirmClear
+                ? '<p><strong>Apagar todos os orçamentos salvos deste aparelho?</strong> Isso não tem volta — exporte um backup antes, se quiser guardar uma cópia.</p>' +
+                  '<div class="confirm-row"><button type="button" class="btn-danger" id="btn-clear-confirm">Apagar tudo</button>' +
+                  '<button type="button" class="btn-neutral" id="btn-clear-cancel">Voltar</button></div>'
+                : '<button type="button" class="btn-soft" id="btn-clear">' + I.trash + "Apagar todos os dados deste aparelho</button>") +
+            "</div>" +
+          "</section>" +
+
+          '<section class="card help-card" aria-labelledby="help-instalar">' +
+            '<h2 id="help-instalar"><span class="num">1</span>Coloque na tela inicial</h2>' +
+            "<p>A calculadora funciona como aplicativo: depois de adicionar à tela inicial, ela abre com um toque, em tela cheia.</p>" +
+            '<p class="mini-cap">Android (Chrome)</p>' +
+            "<ol><li>Toque nos <strong>três pontinhos</strong> do navegador.</li>" +
+            "<li>Escolha <strong>“Adicionar à tela inicial”</strong> (ou “Instalar app”).</li>" +
+            "<li>Confirme em <strong>Adicionar</strong>.</li></ol>" +
+            '<p class="mini-cap">iPhone (Safari)</p>' +
+            "<ol><li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta).</li>" +
+            "<li>Escolha <strong>“Adicionar à Tela de Início”</strong>.</li>" +
+            "<li>Toque em <strong>Adicionar</strong>.</li></ol>" +
+          "</section>" +
+
+          '<section class="card help-card" aria-labelledby="help-preco">' +
+            '<h2 id="help-preco"><span class="num">2</span>Como o preço é montado</h2>' +
+            "<p>A conta soma <strong>materiais + ferragens + mão de obra + frete e outros custos</strong>. Esse é o seu <strong>custo total</strong>.</p>" +
+            "<p>Depois entra a <strong>margem de lucro</strong>: com 30%, o lucro é 30% <em>sobre o custo</em>. Atenção — isso não é o mesmo que lucrar 30% do preço final. Se o custo é R$ 1.000 e a margem é 30%, o preço vai a R$ 1.300 e o lucro é R$ 300.</p>" +
+            "<p>Taxas (cartão, nota) entram depois da margem, e o desconto sai por último. Confira sempre o <strong>preço por m²</strong> no resumo: ele ajuda a comparar com o que o mercado da sua região cobra.</p>" +
+            "<p><strong>Dica de oficina:</strong> não esqueça fita de borda, parafusos, cola e o frete. São os itens que mais comem o lucro quando ficam fora da conta.</p>" +
+          "</section>" +
+
+          '<section class="card help-card" aria-labelledby="help-dados">' +
+            '<h2 id="help-dados"><span class="num">3</span>Seus dados e backup</h2>' +
+            "<p>Os orçamentos ficam guardados <strong>neste aparelho</strong>, dentro do navegador — ninguém mais vê seus custos e sua margem.</p>" +
+            "<p>Por isso, de tempos em tempos, vá em <strong>Salvos → Exportar backup</strong> e guarde o arquivo (no e-mail, na nuvem, onde preferir). Se trocar de celular, abra a calculadora no aparelho novo e use <strong>Importar backup</strong>.</p>" +
+            "<p>Evite usar a calculadora em <strong>janela anônima</strong>: ao fechar, o navegador apaga tudo. E se limpar os dados do navegador, os orçamentos somem — o backup é a sua segurança.</p>" +
+          "</section>" +
+        "</div>" +
+
+        '<div class="credit">' +
+          '<div class="brand-mark" aria-hidden="true">' + I.ruler + "</div>" +
+          "<p>Criada por <strong>Fábio Lemes</strong>, professor de marcenaria com mais de 35 anos de móveis sob medida. " +
+          "Acompanhe as dicas no canal <strong>Marcenaria é para todos</strong> e no Instagram <strong>@fabioprofessor_</strong> — " +
+          "orçamento bem feito é o primeiro passo para marcenaria lucrativa.</p>" +
+        "</div>";
+      }
+
+      /* ================= navegação e modais ================= */
+      function setView(view) {
+        state.view = view;
+        ["calc", "salvos", "ajuda"].forEach(function (v) {
+          $("view-" + v).hidden = v !== view;
+          $("tab-" + v).setAttribute("aria-selected", v === view ? "true" : "false");
+        });
+        $("mobile-bar").hidden = view !== "calc";
+        if (view === "salvos") renderSaved();
+        if (view === "ajuda") renderHelp();
+      }
+      function openOverlay(id) {
+        $(id).classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeOverlays() {
+        document.querySelectorAll(".overlay").forEach(function (o) { o.classList.remove("open"); });
+        document.body.style.overflow = "";
+      }
+      function renderTemplates() {
+        $("template-list").innerHTML = TEMPLATES.map(function (t) {
+          return '<button type="button" class="template-btn" data-template="' + t.id + '">' +
+            '<span class="t-name">' + esc(t.nome) + "</span>" +
+            '<span class="t-desc">' + esc(t.desc) + "</span></button>";
+        }).join("");
+      }
+      function startFromTemplate(id) {
+        var tpl = null;
+        TEMPLATES.forEach(function (t) { if (t.id === id) tpl = t; });
+        if (!tpl) return;
+        closeOverlays();
+        loadForm(tpl.build(), null, id === "exemplo");
+        setView("calc");
+        window.scrollTo({ top: 0 });
+        if (id !== "branco" && id !== "exemplo") {
+          showToast("Modelo pronto — agora preencha os preços que você paga aí na sua região.");
+        }
+      }
+
+      /* ================= eventos ================= */
+      function findItem(id) {
+        var found = null;
+        state.form.items.forEach(function (it) { if (it.id === id) found = it; });
+        return found;
+      }
+
+      document.addEventListener("input", function (e) {
+        var el = e.target;
+        if (el.id === "saved-search") {
+          state.search = el.value;
+          var pos = el.selectionStart;
+          renderSaved();
+          var again = $("saved-search");
+          if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
+          return;
+        }
+        if (el.hasAttribute("data-setting")) {
+          state.settings[el.getAttribute("data-setting")] = el.value;
+          persist();
+          return;
+        }
+        if (el.hasAttribute("data-item-field")) {
+          var item = findItem(el.getAttribute("data-item-id"));
+          if (item) {
+            item[el.getAttribute("data-item-field")] = el.value;
+            touched();
+          }
+          return;
+        }
+        if (el.hasAttribute("data-field")) {
+          state.form[el.getAttribute("data-field")] = el.value;
+          touched();
+        }
+      });
+
+      document.addEventListener("change", function (e) {
+        var el = e.target;
+        if (el.id === "import-file") {
+          if (el.files && el.files[0]) importBackup(el.files[0]);
+          el.value = "";
+          return;
+        }
+        if (el.tagName !== "SELECT") return;
+        if (el.hasAttribute("data-item-field")) {
+          var item = findItem(el.getAttribute("data-item-id"));
+          if (item) { item[el.getAttribute("data-item-field")] = el.value; touched(); }
+        } else if (el.hasAttribute("data-field")) {
+          state.form[el.getAttribute("data-field")] = el.value;
+          touched();
+        }
+      });
+
+      document.addEventListener("focusout", function (e) {
+        var el = e.target;
+        if (!el.hasAttribute || !el.hasAttribute("data-money")) return;
+        var v = parseNum(el.value);
+        if (v <= 0) return;
+        var formatted = fmtInput(v);
+        if (formatted === el.value) return;
+        el.value = formatted;
+        if (el.hasAttribute("data-item-field")) {
+          var item = findItem(el.getAttribute("data-item-id"));
+          if (item) item[el.getAttribute("data-item-field")] = formatted;
+        } else if (el.hasAttribute("data-field")) {
+          state.form[el.getAttribute("data-field")] = formatted;
+        }
+        persist();
+        renderSummary();
+      });
+
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("button, a");
+        if (!el) {
+          if (e.target.classList && e.target.classList.contains("overlay")) closeOverlays();
+          return;
+        }
+        if (el.hasAttribute("data-view")) { setView(el.getAttribute("data-view")); window.scrollTo({ top: 0 }); return; }
+        if (el.hasAttribute("data-close")) { closeOverlays(); return; }
+        if (el.hasAttribute("data-template")) { startFromTemplate(el.getAttribute("data-template")); return; }
+        if (el.hasAttribute("data-preset")) {
+          var preset = PRESETS[Number(el.getAttribute("data-preset"))];
+          var item = newItem(preset);
+          state.form.items.push(item);
+          state.isExample = false;
+          $("example-note").hidden = true;
+          renderItems();
+          persist();
+          renderSummary();
+          var priceInput = $(item.id + "-preco");
+          if (priceInput) { priceInput.focus(); priceInput.scrollIntoView({ block: "center", behavior: "smooth" }); }
+          return;
+        }
+        if (el.hasAttribute("data-remove-item")) {
+          var rid = el.getAttribute("data-remove-item");
+          state.form.items = state.form.items.filter(function (it) { return it.id !== rid; });
+          if (state.form.items.length === 0) state.form.items = [newItem()];
+          state.isExample = false;
+          $("example-note").hidden = true;
+          renderItems();
+          persist();
+          renderSummary();
+          return;
+        }
+        if (el.hasAttribute("data-filter")) { state.filter = el.getAttribute("data-filter"); renderSaved(); return; }
+        if (el.hasAttribute("data-open")) { openSaved(el.getAttribute("data-open")); return; }
+        if (el.hasAttribute("data-duplicate")) { duplicateSaved(el.getAttribute("data-duplicate")); return; }
+        if (el.hasAttribute("data-delete")) { state.confirmDeleteId = el.getAttribute("data-delete"); renderSaved(); return; }
+        if (el.hasAttribute("data-confirm-delete")) { deleteSaved(el.getAttribute("data-confirm-delete")); return; }
+        if (el.hasAttribute("data-cancel-delete")) { state.confirmDeleteId = null; renderSaved(); return; }
+
+        switch (el.id) {
+          case "btn-novo":
+          case "btn-example-new":
+          case "btn-empty-new":
+            renderTemplates();
+            openOverlay("overlay-novo");
+            break;
+          case "btn-add-item": {
+            var ni = newItem();
+            state.form.items.push(ni);
+            state.isExample = false;
+            $("example-note").hidden = true;
+            renderItems();
+            persist();
+            renderSummary();
+            var nameInput = document.querySelector('[data-item-row="' + ni.id + '"] input[data-item-field="nome"]');
+            if (nameInput) { nameInput.focus(); nameInput.scrollIntoView({ block: "center", behavior: "smooth" }); }
+            break;
+          }
+          case "btn-save":
+          case "mb-save":
+            saveCurrent(false);
+            break;
+          case "btn-save-new":
+            saveCurrent(true);
+            break;
+          case "btn-copy":
+            copyText(whatsappText(state.form, computeTotals(state.form)),
+              "Resumo copiado — é só colar no WhatsApp do cliente.");
+            break;
+          case "btn-proposal":
+          case "mb-proposal":
+            openProposal();
+            break;
+          case "btn-prop-copy":
+            copyText(whatsappText(state.form, computeTotals(state.form)),
+              "Resumo copiado — é só colar no WhatsApp do cliente.");
+            break;
+          case "btn-prop-settings":
+            closeOverlays();
+            setView("ajuda");
+            window.scrollTo({ top: 0 });
+            window.setTimeout(function () { var i = $("s-empresa"); if (i) i.focus(); }, 60);
+            break;
+          case "btn-export":
+            exportBackup();
+            break;
+          case "btn-import":
+            $("import-file").click();
+            break;
+          case "btn-clear":
+            state.confirmClear = true;
+            renderHelp();
+            break;
+          case "btn-clear-cancel":
+            state.confirmClear = false;
+            renderHelp();
+            break;
+          case "btn-clear-confirm":
+            state.orcamentos = [];
+            state.editingId = null;
+            state.confirmClear = false;
+            loadForm(blankForm(), null, false);
+            persist();
+            renderHelp();
+            updateSavedTabLabel();
+            showToast("Todos os orçamentos foram apagados deste aparelho.");
+            break;
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeOverlays();
+      });
+
+      /* ================= início ================= */
+      (function init() {
+        var parcelas = $("f-parcelas");
+        var opts = "";
+        for (var n = 1; n <= 12; n += 1) {
+          opts += '<option value="' + n + '">' + n + "x sem juros</option>";
+        }
+        parcelas.innerHTML = opts;
+
+        loadPersisted();
+        renderChips();
+        syncFormInputs();
+        renderItems();
+        renderSummary();
+        renderSaved();
+        renderHelp();
+        setView("calc");
+      })();
+    })();
+    </script>
+  </body>
+</html>
